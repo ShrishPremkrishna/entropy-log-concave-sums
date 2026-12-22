@@ -16,7 +16,8 @@ How large can the entropy of a sum S of n independent variables on {0, …, r} b
 
 The full conjecture remains open. Kovačević proved the case where all but two variables live on the endpoints, and all of r = 2. Schubr
 ([preprint](https://doi.org/10.5281/zenodo.25109348)) reports a proof for r ≤ 5, and Badalov
-([preprint](https://doi.org/10.6084/m9.figshare.35204350)) one for r = 3. The paper says in detail what was known before.
+([preprint](https://doi.org/10.6084/m9.figshare.35204350)) one for r = 3. For r = 3 and log-concave or endpoint laws only, the result was already contained in a
+[manuscript by LUOLINGc325](https://github.com/LUOLINGc325/EDGE-Public/tree/a38c3db0838a/papers/quaternary-sum-entropy) first posted on November 25, 2026, which we found after the first version was public. The paper says in detail what was known before.
 
 ## The Lean proof
 
