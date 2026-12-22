@@ -1,0 +1,15 @@
+name = "CarryBits"
+version = "1.0.0"
+defaultTargets = ["CarryBits"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc2"
+
+[[lean_lib]]
+name = "CarryBits"

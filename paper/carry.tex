@@ -1,0 +1,323 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,hmargin=1.05in,vmargin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When the carry is a sum of independent bits},pdfauthor={Shrish Premkrishna}}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb E}
+\renewcommand{\Pr}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\il}{\preceq}
+\renewcommand{\labelenumi}{(\arabic{enumi})}
+
+\title[When the carry is a sum of independent bits]{When the carry is a sum of independent bits:\\ the maximum entropy of sums with log-concave terms}
+\author{Shrish Premkrishna}
+\date{December 22, 2026}
+\subjclass[2020]{Primary 94A17; Secondary 60C05, 60E15, 26C10}
+\keywords{Maximum entropy, sums of independent random variables, log-concavity, real-rooted polynomials, Shepp--Olkin theorem}
+\thanks{Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International}.}
+
+\begin{document}
+\begin{abstract}
+How large can the entropy of a sum $S$ of $n$ independent variables on $\{0,\ldots,r\}$ be?
+Kova\v{c}evi\'c conjectured the exact maximum. We prove the conjectured bound, with its equality cases, for all $n$ and $r$ when at most two
+of the variables are arbitrary and each of the others is log-concave or lives on the two endpoints $0$ and $r$.
+The reason is a structural fact. Write $S=rK+J$ with $0\le J<r$. Given the residue $J$, the carry $K$ is distributed as a sum of
+independent bits, and the classical theorem for binary variables finishes the proof.
+The theorems are proved in Lean as well.
+
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Entropy is measured in nats, and $h_m$ denotes the entropy of the binomial law $\Bin(m,1/2)$, with $h_0=0$.
+A \emph{bit} is a random variable with values in $\{0,1\}$. It need not be fair, and it may be constant.
+
+Shepp and Olkin~\cite{SO} and Mateev~\cite[Corollary~2]{Mateev} proved that a sum of $n$ independent bits has entropy at most $h_n$, the value for fair bits.
+What happens for a larger alphabet? Let $X_1,\ldots,X_n$ be independent with values in $\{0,\ldots,r\}$, where $n\ge1$ and $r\ge2$, and let $S$ be their sum.
+Uniform variables are not the best choice. Kova\v{c}evi\'c~\cite{K21} proposed to let $n-1$ of the variables be fair on the two endpoints $\{0,r\}$
+and to use the last one to spread the sum over the residues modulo $r$. Put
+\begin{equation}\label{eq:Z}
+ Z=e^{h_n}+(r-1)e^{h_{n-1}},
+\end{equation}
+and let $q$ be the law on $\{0,\ldots,r\}$ with
+\begin{equation}\label{eq:q}
+ q_0=q_r=\frac{e^{h_n}}{2Z},\qquad q_1=\cdots=q_{r-1}=\frac{e^{h_{n-1}}}{Z}.
+\end{equation}
+With $n-1$ fair endpoint variables and one variable of law $q$ the entropy of the sum is exactly $\log Z$.
+Kova\v{c}evi\'c conjectured that $\log Z$ is the maximum for all $n$ and $r$.
+
+We prove this when most of the variables have a shape restriction, and we find that much more is true for them.
+A law $p$ on $\{0,\ldots,r\}$ is \emph{log-concave} if its support is an interval of integers and $p_k^2\ge p_{k-1}p_{k+1}$ for $0<k<r$.
+It is an \emph{endpoint law} if $p_0+p_r=1$. We write
+\[
+ S=rK+J,\qquad 0\le J<r,
+\]
+and call $J$ the residue and $K$ the carry, as in addition with digits.
+
+\begin{theorem}\label{thm:carry}
+Let $X_1,\ldots,X_n$ be independent on $\{0,\ldots,r\}$. Suppose that at most two of their laws are arbitrary and that each of the others is
+log-concave or an endpoint law. Then for every residue $j$ of positive probability, the law of $K$ given $J=j$ is the law of a sum of independent bits,
+$n$ of them if $j=0$ and $n-1$ if $j\ne0$.
+\end{theorem}
+
+The parameters of the bits depend on $j$. No assumption is made on the law of the residue. In particular the law of $K$ given $J=j$ is ultra-log-concave of order $n$ or $n-1$, by Newton's inequalities. This weaker property is the one used in~\cite{K21,K26}.
+
+\begin{corollary}\label{cor:entropy}
+Under the assumptions of Theorem~\ref{thm:carry}, $H(S)\le\log Z$. Equality holds if and only if, up to order, $n-1$ of the variables are fair on
+$\{0,r\}$ and the remaining one has the law $q$ in~\eqref{eq:q}.
+\end{corollary}
+
+The law $q$ is itself log-concave, because $h_n\le h_{n-1}+\log2$. So the bound is attained even when none of the variables is arbitrary.
+
+Theorem~\ref{thm:carry} fails for three arbitrary laws. Here is an example.
+Let $r=3$ and let $X_1,X_2,X_3$ be uniform on $\{0,2\}$.
+Then $S\equiv0$ modulo $3$ only for $S=0$ and $S=6$. Given this residue, the carry is $0$ or $2$ with equal probability, and no sum of independent bits
+takes exactly these two values.
+
+\subsection*{Formal proof}
+Theorem~\ref{thm:carry}, Corollary~\ref{cor:entropy} and Theorem~\ref{thm:poly} are proved in Lean~4 with Mathlib, for all $n$ and $r$. The code accompanies this paper. It states the first two for random variables on an arbitrary probability space, and it proves the binary theorem (Lemma~\ref{lem:binary}) instead of assuming it.
+It differs from the text below in two steps. Limits of real-rooted polynomials are handled by compactness of the success probabilities of the bits, and the binary theorem is proved without the concavity theorem of Hillion and Johnson.
+
+\subsection*{Earlier work}
+
+Kova\v{c}evi\'c~\cite{K21} proved the conjecture for $n=2$ and, more generally, when all but two of the variables have endpoint laws. That is Corollary~\ref{cor:entropy}
+without log-concave terms. The proof there already splits the entropy of $S$ into the entropy of the residue and that of the carry and bounds the two parts separately. We follow this plan. There, and in~\cite{K26}, the carry is shown to be ultra-log-concave given the residue, and Yu's theorem~\cite{Yulc} that the fair binomial law maximizes the entropy among such laws gives the bound.
+The paper~\cite{K26} settles $r=2$ for arbitrary laws. The even and odd parts of the generating polynomial are then real-rooted by the Hermite--Biehler theorem,
+so for $r=2$ the conclusion of Theorem~\ref{thm:carry} holds without any shape assumption. 
+The same paper gives an example with $r=n=3$ where
+real-rootedness fails. Real-rootedness is what we extend here to larger alphabets.
+
+Other recent work is in preprints and notes that are, as far as we know, unrefereed. Schubr~\cite{Schubr} reports a computer-assisted proof of the conjecture for $r\le5$ and all $n$, and for some larger alphabets when $n$ is large.
+Notes by mxym~\cite{mxym} and Gao~\cite{Gao} treat symmetric variables, with one variable allowed to be asymmetric. These classes and ours do not contain one another. We know of no proof for all $n$ and~$r$.
+
+Behind Theorem~\ref{thm:carry} is a statement about polynomials, Theorem~\ref{thm:poly}, which belongs to a well-developed subject. If $F(z)=\sum_j z^jF_j(z^r)$ with $0\le j<r$, the polynomials $F_j$ are called the $r$-sections (or Veronese sections) of~$F$.
+Jochemko~\cite{Jochemko} proved, in the course of settling a conjecture of Beck and Stapledon, that all $r$-sections of
+\[
+ g(z)\,(1+z+\cdots+z^{r-1})^d
+\]
+are real-rooted when $g$ has nonnegative coefficients and degree at most $r$. This is the special case of Theorem~\ref{thm:poly} with one arbitrary factor and
+$d$ factors that are constant on $\{0,\ldots,r-1\}$. Jochemko's proof shows that the sections form an interlacing family and that multiplication by $1+z+\cdots+z^{r-1}$ preserves this. Zhang~\cite{Zhang} proved that this multiplication preserves interlacing for every polynomial whose sections interlace.
+Athanasiadis and Wagner~\cite{AW} develop a general theory of sections based on total positivity, and Br\"and\'en~\cite[Section~8]{Branden} characterized the matrices of polynomials that preserve interlacing sequences.
+So the scheme of proof for Theorem~\ref{thm:poly} is known. What we add is the larger class of multipliers, all log-concave polynomials of degree at most $r$, and the second arbitrary factor. We have not found the theorem in this form in the literature. Remark~\ref{rem:branden} sketches how it follows from Br\"and\'en's results.
+We give a direct proof that uses only the intermediate value theorem.
+
+\section{Sections of products}\label{sec:poly}
+
+Fix $r\ge2$. Every polynomial $F$ has a unique decomposition
+\[
+ F(z)=\sum_{j=0}^{r-1}z^jF_j(z^r).
+\]
+A polynomial $p(z)=\sum_{k=0}^rp_kz^k$ with nonnegative coefficients is called log-concave if its nonzero coefficients occupy an interval and $p_k^2\ge p_{k-1}p_{k+1}$ for $0<k<r$.
+
+\begin{theorem}\label{thm:poly}
+Let $F$ be a product of nonzero polynomials of degree at most $r$ with nonnegative coefficients. Suppose that all but at most two of the factors are
+log-concave or of the form $\alpha+\beta z^r$. Then each section $F_j$ is zero or has only real, nonpositive zeros.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:carry} from Theorem~\ref{thm:poly}]
+Let $F(z)=\E z^S$, the product of the polynomials $\E z^{X_i}$. Then $F_j(u)=\sum_k\Pr(S=rk+j)u^k$, so $F_j(u)/F_j(1)$ is the generating polynomial of $K$ given $J=j$.
+By Theorem~\ref{thm:poly} it is a product of factors $(u+\rho)/(1+\rho)$ with $\rho\ge0$, and each of them is the generating polynomial of a bit.
+(This link between real zeros and independent bits is classical, see~\cite{Pitman}.) Since $S\le nr$, the degree is at most $n$ for $j=0$ and at most $n-1$ for $j\ne0$.
+Constant bits make up the number.
+\end{proof}
+
+The rest of this section proves Theorem~\ref{thm:poly}. We evaluate sections at negative numbers. For $s>0$ let
+\[
+ A_j=F_j(-s)\quad(0\le j<r),\qquad A_{j-r}=-sA_j\quad(j\in\Z),
+\]
+so that the second rule defines $A_j$ for all integers $j$. Let $p$ have degree at most $r$, and let $B_j$ be the numbers obtained in the same way from the product $pF$. Then
+\begin{equation}\label{eq:conv}
+ B_j=\sum_{k=0}^rp_kA_{j-k}\qquad(j\in\Z).
+\end{equation}
+For $0\le j<r$ this follows by collecting the terms $z^{k+i}$ of $pF$ with $k+i=j$ and with $k+i=j+r$. The latter carry a factor $z^r$, which becomes $-s$, and $-sA_{j-k+r}=A_{j-k}$.
+Both sides of~\eqref{eq:conv} are multiplied by $-s$ when $j$ is replaced by $j-r$, so it holds for all~$j$.
+
+\begin{definition}
+Let $s>0$ and let $(a_j)_{j\in\Z}$ be real numbers with $a_{j-r}=-sa_j$ for all $j$. The sequence has \emph{one sign change per period} if there are $c\in\Z$ and $\sigma\in\{1,-1\}$ with
+\[
+ \sigma a_{c+1},\ldots,\sigma a_{c+r-1}>0\quad\text{and}\quad \sigma a_{c+r}\ge0 .
+\]
+\end{definition}
+
+In such a sequence only the terms $a_{c+ir}$ with $i\in\Z$ can vanish. If one term $a_j$ vanishes, then the $r-1$ terms before it have the same strict sign, and so do the $r-1$ terms after it.
+
+\begin{lemma}\label{lem:sign}
+Let $p_0,\ldots,p_r>0$ with $p_k^2\ge p_{k-1}p_{k+1}$ for $0<k<r$. If $(a_j)$ has one sign change per period, then so does $b_j=\sum_{k=0}^rp_ka_{j-k}$. Moreover, if $b_j=0$, then $a_j\ne0$, and
+$b_{j+1},\ldots,b_{j+r-1}$ all have the sign of $a_j$.
+\end{lemma}
+
+\begin{proof}
+Shifting indices and changing all signs if necessary, we may assume $c=-r$ and $\sigma=1$, that is,
+\[
+ a_{1-r},\ldots,a_{-1}>0,\quad a_0\ge0,\qquad\text{hence}\qquad a_1,\ldots,a_{r-1}<0,\quad a_r\le0.
+\]
+We claim that for $1\le j<r$
+\begin{equation}\label{eq:step}
+ b_j\le0\quad\Longrightarrow\quad b_{j+1}<0 .
+\end{equation}
+Since $p_ra_{j-r}>0$, the assumption gives $D:=\sum_{l=j-r+1}^{j}p_{j-l}a_l<0$. Next,
+\[
+ b_{j+1}=p_0a_{j+1}+\sum_{l=j-r+1}^{j}\mu_l\,p_{j-l}a_l,\qquad \mu_l=\frac{p_{j+1-l}}{p_{j-l}} .
+\]
+By log-concavity $\mu_l$ is nondecreasing in $l$. The terms with $l\le0$ are nonnegative and have $\mu_l\le\mu_1$. The terms with $l\ge1$ are nonpositive and have $\mu_l\ge\mu_1$.
+So the last sum is at most $\mu_1D<0$. As $a_{j+1}\le0$, this proves~\eqref{eq:step}.
+
+If $b_1,\ldots,b_r>0$, then $b$ has one sign change per period. Otherwise let $i\in\{1,\ldots,r\}$ be the first index with $b_i\le0$.
+By~\eqref{eq:step}, $b_{i+1},\ldots,b_r<0$, and $b_{l+r}=-b_l/s<0$ for $1\le l<i$. Thus $b_{i+1},\ldots,b_{i+r-1}<0$.
+If $b_i<0$, then the $r$ terms $b_i,\ldots,b_{i+r-1}$ are negative. If $b_i=0$, then also $b_{i+r}=0$. In both cases $b$ has one sign change per period.
+
+Now let $b_j=0$. Replacing $j$ by $j+r$ changes the signs of all the terms in question, so we may assume $1\le j\le r$. By~\eqref{eq:step} the terms $b_1,\ldots,b_{j-1}$ are positive, so $i=j$ and
+$b_{j+1},\ldots,b_{j+r-1}<0$. It remains to see that $a_j<0$. This is clear for $j<r$. If $j=r$ and $a_r=0$, then $a_0=0$ too, and $b_r=\sum_{k=1}^{r-1}p_ka_{r-k}<0$, a contradiction.
+\end{proof}
+
+The lemma is a quasi-periodic relative of the variation diminishing property of totally positive kernels. Only total positivity of order two is used, and this is what log-concavity means for a Toeplitz matrix.
+
+\begin{proof}[Proof of Theorem~\ref{thm:poly}]
+\emph{Step 1: positive coefficients.} Let $m\ge1$ and let $f_1,\ldots,f_{m+1}$ have positive coefficients in all degrees $0,\ldots,r$, with $f_2,\ldots,f_m$ log-concave.
+We show that all sections of $f_1\cdots f_{m+1}$ have only real, negative and simple zeros. Let $F=f_1\cdots f_m$. By induction on $m$ we prove the following two statements.
+\begin{itemize}
+\item[(a)] For every $s>0$ the sequence $(A_j)$ of $F$ has one sign change per period.
+\item[(b)] As a function of $s$, the polynomial $F_0(-s)$ has exactly $m$ zeros $s_1<\cdots<s_m$, all positive and simple. At $s=s_i$ the numbers $F_1(-s),\ldots,F_{r-1}(-s)$ all have the sign $(-1)^{i-1}$.
+\end{itemize}
+
+For $m=1$ write $f_1=\sum_k g_kz^k$. Then $A_0=g_0-sg_r$, and $A_j=g_j>0$ for $0<j<r$. If $A_0\ge0$, then $A_r=-A_0/s\le0$. For $A_0>0$ the terms $A_0,\ldots,A_{r-1}$ are positive. For $A_0=0$ we use
+$A_1,\ldots,A_{r-1}>0$ and $A_r=0$. For $A_0<0$ the terms $A_1,\ldots,A_r$ are positive. This proves (a), and (b) holds with $s_1=g_0/g_r$.
+
+Assume (a) and (b) for $F$, let $p$ be any polynomial with positive coefficients $p_0,\ldots,p_r$, and let $B_j$ belong to $pF$. At $s=s_i$ we have $A_0=A_{-r}=0$, so by~\eqref{eq:conv}
+\[
+ B_0=\sum_{k=1}^{r-1}p_kA_{-k}=-s_i\sum_{k=1}^{r-1}p_kA_{r-k},
+\]
+which has the sign $(-1)^i$. As $s\to0$ the value of $B_0$ tends to $p_0F(0)>0$. As $s\to\infty$ it has the sign $(-1)^{m+1}$, because $(pF)_0$ has degree $m+1$ and a positive leading coefficient.
+So $B_0$ changes sign in each of the $m+1$ intervals
+\begin{equation}\label{eq:intervals}
+ (0,s_1),\ (s_1,s_2),\ \ldots,\ (s_m,\infty),
+\end{equation}
+and has one simple zero $s_i'$ in the $i$th of them, and no other zeros. We used no log-concavity of $p$ here.
+
+If $p$ is log-concave, then (a) for $pF$ is Lemma~\ref{lem:sign}. On the $i$th interval in~\eqref{eq:intervals} the sign of $A_0$ is $(-1)^{i-1}$. At $s_i'$ we have $B_0=0$, so the lemma shows that $B_1,\ldots,B_{r-1}$ have the sign $(-1)^{i-1}$. This is (b) for $pF$, and the induction is complete.
+
+Finally let $p=f_{m+1}$, which need not be log-concave. We have just located the zeros of $(pF)_0$. Let $0<j<r$. All coefficients of $F$ up to degree $mr$ are positive, so $F_j$ has degree $m-1$. By (b), $F_j(-s)$ has a zero $v_i$ in $(s_i,s_{i+1})$ for each $1\le i<m$.
+At $s=v_i$ we have $A_j=0$, so by (a) the $r-1$ terms $A_{j-r+1},\ldots,A_{j-1}$ have one common strict sign. They include $A_0$, whose sign on $(s_i,s_{i+1})$ is $(-1)^i$. The terms $k=0$ and $k=r$ of~\eqref{eq:conv} vanish, as $A_j=A_{j-r}=0$. Hence $B_j$ has the sign $(-1)^i$ at $v_i$.
+As $s\to0$ it tends to a positive number, and as $s\to\infty$ it has the sign $(-1)^m$, since $(pF)_j$ has degree $m$. So $B_j$ changes sign in each of the $m$ intervals into which $v_1<\cdots<v_{m-1}$ divide $(0,\infty)$, and these zeros account for the full degree.
+
+\emph{Step 2: the general case.} A factor $\alpha+\beta z^r$ multiplies every section by $\alpha+\beta u$, which is a nonzero constant or has one real, nonpositive zero. So we may assume that there are no such factors. If at most one factor is left, then every section has degree at most one and nonnegative coefficients, and the claim is clear.
+Otherwise order the factors as $f_1,\ldots,f_{m+1}$ with $f_2,\ldots,f_m$ log-concave. Each factor is a limit, coefficient by coefficient, of polynomials allowed in Step~1. For $f_1$ and $f_{m+1}$ add $\eps\to0$ to every coefficient. For a log-concave $p$ with support $\{u,\ldots,v\}$ keep these coefficients and set
+\[
+ p_{v+i}=\eps^ip_v\quad(0<i\le r-v),\qquad p_{u-i}=\eps^ip_u\quad(0<i\le u).
+\]
+The successive ratios $p_{k+1}/p_k$ are then $1/\eps$ below $u$ and $\eps$ above $v$, so they are nonincreasing for small $\eps$.
+Thus each section of the product is a limit of polynomials of bounded degree with only negative zeros. By Hurwitz's theorem the limit is zero or has only real, nonpositive zeros.
+\end{proof}
+
+\begin{remark}[Sketch of a second proof]\label{rem:branden}
+The argument above can be replaced by two results of Br\"and\'en~\cite{Branden}. For polynomials with nonnegative coefficients and only real zeros, write $f\il g$ if their zeros
+$\alpha_i$ and $\beta_i$ satisfy $\cdots\le\alpha_2\le\beta_2\le\alpha_1\le\beta_1$, and let $0\il f\il 0$ for all $f$. A sequence is \emph{interlacing} if $f_i\il f_j$ for all $i<j$. We claim that the
+sequence of sections $(F_{r-1},\ldots,F_1,F_0)$ stays interlacing under multiplication by a log-concave $p$. By~\eqref{eq:conv} this multiplication acts through the $r\times r$ matrix with entries
+\[
+ M_{ki}(x)=p_{i-k}+p_{i-k+r}\,x\qquad(1\le k,i\le r),
+\]
+where $p_l=0$ for $l\notin\{0,\ldots,r\}$ and the $i$th entry of the sequence is $F_{r-i}$. By \cite[Theorem~8.5]{Branden}, such a matrix preserves interlacing sequences if and only if for all $i<j$, $k<l$ and $\lambda,\mu>0$
+\[
+ (\lambda x+\mu)M_{kj}+M_{lj}\ \il\ (\lambda x+\mu)M_{ki}+M_{li}.
+\]
+An entry $M_{ki}$ is constant if $i>k$, a multiple of $x$ if $i<k$, and $p_0+p_rx$ if $i=k$. So both sides have degree at most two, and one compares their zeros directly. Let $\alpha,\beta,\gamma,\delta$ be the coefficients of $M_{ki},M_{li},M_{kj},M_{lj}$ when these have one term. For each of the thirteen positions of $i<j$ relative to $k<l$ the following inequality is sufficient.
+\[
+\begin{array}{ll@{\qquad\quad}ll}
+ i<j<k & \beta\gamma\le\alpha\delta & k=i<j=l & \text{none}\\
+ i<j=k & p_r\beta\le\alpha\delta & k=i,\ l<j & p_r\delta\le\beta\gamma\\
+ i<k<j<l & \text{none} & k<i<j<l & \alpha\delta\le\beta\gamma\\
+ i<k,\ j=l & p_0\alpha\le\beta\gamma & k<i<j=l & p_r\alpha\le\beta\gamma\\
+ i<k,\ l<j & \alpha\delta\le\beta\gamma & k<i<l<j & \text{none}\\
+ k=i<j<l & p_0\delta\le\beta\gamma & l=i<j & p_0\gamma\le\alpha\delta\\
+ & & l<i<j & \beta\gamma\le\alpha\delta
+\end{array}
+\]
+Each of them has the form $p_ap_d\le p_bp_c$ with $a\le b\le c\le d$ and $a+d=b+c$, which is true for log-concave $p$.
+The sections of a single arbitrary factor are constants and one linear polynomial, so they form an interlacing sequence. The last factor is covered by \cite[Lemma~8.3]{Branden}: if $(f_i)$ and $(g_i)$ are interlacing sequences of length $r$, then
+$f_1g_r+\cdots+f_rg_1$ is real-rooted. If $f\il g$ and all zeros are nonpositive, then $g\il xf$. So the rotated sequence $(F_j,\ldots,F_0,xF_{r-1},\ldots,xF_{j+1})$ is interlacing too. Apply the lemma to it and to the sections $(G_{r-1},\ldots,G_0)$ of the last factor. The sum is the $j$th section of~$FG$.
+
+Athanasiadis and Wagner~\cite{AW} work with total positivity of all orders and leave finite orders to the future. The log-concave case is a statement of order two.
+\end{remark}
+
+\section{The entropy bound on the grid}\label{sec:grid}
+
+We need the binary theorem with its case of equality.
+
+\begin{lemma}\label{lem:binary}
+A sum of $m$ independent bits has entropy at most $h_m$, with equality only if all the bits are fair.
+\end{lemma}
+
+\begin{proof}
+This is the theorem of Shepp--Olkin~\cite{SO} and Mateev~\cite{Mateev}, and Mateev states the uniqueness for success probabilities in $(0,1)$. For completeness we derive it from the later theorem of Hillion and Johnson~\cite{HJ} that the entropy $H(x)$ of the sum is a concave function of the vector $x\in[0,1]^m$ of
+success probabilities. Flipping all bits shows $H(x)=H(\mathbf 1-x)$, where $\mathbf 1=(1,\ldots,1)$. So $H(x)\le H(\frac12x+\frac12(\mathbf 1-x))=h_m$ by concavity.
+
+For the case of equality, we first note that $h_{m-1}<h_m$. Indeed, let $T\sim\Bin(m-1,1/2)$ and let $B$ be an independent fair bit. Then $H(T+B)>H(T+B\mid B)=h_{m-1}$, since $T+B$ is not independent of $B$.
+So $H(x)\le h_{m-1}<h_m$ if some coordinate of $x$ is $0$ or $1$.
+
+Suppose that $H(x)=h_m$ with $x\ne c:=(1/2,\ldots,1/2)$. By concavity $H=h_m$ on the segment from $c$ to $x$. On the part of the line through $c$ and $x$ inside the open cube $(0,1)^m$ the function $H$ is real analytic, because all the probabilities involved are positive polynomials there.
+So $H=h_m$ on this whole part, and by continuity also at a point where the line meets the boundary of the cube. This contradicts the previous paragraph.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:entropy}]
+Let $w_j=\Pr(J=j)$. The pair $(J,K)$ determines $S$ and conversely. By Theorem~\ref{thm:carry} and Lemma~\ref{lem:binary},
+\begin{equation}\label{eq:chain}
+ H(S)=H(J)+\sum_jw_jH(K\mid J=j)\le-\sum_jw_j\log w_j+w_0h_n+(1-w_0)h_{n-1}\le\log Z .
+\end{equation}
+The last step is Gibbs' inequality for $(w_j)$ and the probability vector with entries $e^{h_n}/Z$ for $j=0$ and $e^{h_{n-1}}/Z$ for $j\ne0$. This way of optimizing over residues is Kova\v{c}evi\'c's~\cite{K21}.
+
+If $n-1$ of the variables are fair on $\{0,r\}$ and the last one has law $q$, then $J=0$ with probability $q_0+q_r=e^{h_n}/Z$, and $K$ given $J$ is $\Bin(n,1/2)$ for $J=0$ and $\Bin(n-1,1/2)$ otherwise. So equality holds throughout~\eqref{eq:chain}.
+
+Conversely, suppose that $H(S)=\log Z$. Then $w_j$ has the values above, and by Lemma~\ref{lem:binary} the carry has the law $\Bin(n,1/2)$ or $\Bin(n-1,1/2)$ given $J=0$ or $J\ne0$. So $S$ has the same law as in the extremal case, that is,
+\begin{equation}\label{eq:gf}
+ \prod_{i=1}^n\E z^{X_i}=\Bigl(\frac{1+z^r}2\Bigr)^{n-1}\sum_{k=0}^rq_kz^k .
+\end{equation}
+We recover the inputs from this identity as in Gao's note~\cite{Gao}. Let $\zeta=e^{\pi i/r}$, so $\zeta^r=-1$. For a law $p$ on $\{0,\ldots,r\}$ the imaginary part of $\sum_kp_k\zeta^k$ is $\sum_{0<k<r}p_k\sin(\pi k/r)$. If the sum vanishes, then $p_1=\cdots=p_{r-1}=0$ and then $p_0=p_r$.
+So the only factor on the left of~\eqref{eq:gf} that can vanish at $\zeta$ is $(1+z^r)/2$, and its zero there is simple. The right side vanishes to order at least $n-1$. Hence at least $n-1$ of the variables are fair on $\{0,r\}$, and dividing by their generating polynomials shows that the remaining one has law~$q$.
+\end{proof}
+
+\section{What remains}
+
+For $r\ge3$ the case of three or more arbitrary variables is not covered here. For $r\le5$ it is treated in the unrefereed preprint~\cite{Schubr}. In general the bound $h_{n-1}$ on the carry entropy is false on some residues, as an explicit example of Schubr shows~\cite[Proposition~10]{Schubr}. So a proof of Kova\v{c}evi\'c's conjecture that splits the entropy as in~\eqref{eq:chain} has to use the law of the residue as well.
+How far can the carry entropy on one residue exceed $h_{n-1}$, and how much entropy must the residue then lose?
+
+\section*{Note on AI assistance}
+AI systems (OpenAI Codex and Anthropic Claude) found the proofs, wrote the Lean formalization, searched the literature and wrote this paper. No person has checked the argument. The literature search, last repeated on 22 December 2026, found no earlier proof of Theorem~\ref{thm:carry}, Corollary~\ref{cor:entropy} or Theorem~\ref{thm:poly}, but it was not exhaustive.
+
+\begin{thebibliography}{99}
+\bibitem{AW} C. A. Athanasiadis and D. G. Wagner, Veronese sections and interlacing matrices of polynomials and formal power series, \emph{Math. Proc. Cambridge Philos. Soc.} (2026), \href{https://doi.org/10.1017/S0305004126102539}{doi:10.1017/S0305004126102539}, \href{https://arxiv.org/abs/2404.12989}{arXiv:2404.12989}.
+\bibitem{Branden} P. Br\"and\'en, Unimodality, log-concavity, real-rootedness and beyond, in \emph{Handbook of Enumerative Combinatorics}, CRC Press, 2015. Numbering as in \href{https://arxiv.org/abs/1410.6601v1}{arXiv:1410.6601v1}.
+\bibitem{Gao} L. Gao, Sharp entropy of finite-alphabet sums with symmetric summands, AI-assisted research note, 26 November 2026, \href{https://github.com/Leo66Gao/solved-conjectures/blob/e52c9e7448338f04f1aaee11718ae06c9d41f407/13-entropy-of-sums/paper.tex}{GitHub, revision \texttt{e52c9e7}}.
+\bibitem{HJ} E. Hillion and O. Johnson, A proof of the Shepp--Olkin entropy concavity conjecture, \emph{Bernoulli} 23 (2017), 3638--3649, \href{https://doi.org/10.3150/16-BEJ860}{doi:10.3150/16-BEJ860}.
+\bibitem{Jochemko} K. Jochemko, On the real-rootedness of the Veronese construction for rational formal power series, \emph{Int. Math. Res. Not. IMRN} 2018, no.~15, 4780--4798, \href{https://doi.org/10.1093/imrn/rnx027}{doi:10.1093/imrn/rnx027}, \href{https://arxiv.org/abs/1602.09139v2}{arXiv:1602.09139v2}.
+\bibitem{K21} M. Kova\v{c}evi\'c, On the maximum entropy of a sum of independent discrete random variables, \emph{Theory Probab. Appl.} 66 (2021), 482--487, \href{https://doi.org/10.1137/S0040585X97T99054X}{doi:10.1137/S0040585X97T99054X}, \href{https://arxiv.org/abs/2008.01138}{arXiv:2008.01138}.
+\bibitem{K26} M. Kova\v{c}evi\'c, Maximum entropy of sums of independent ternary random variables, \emph{Statist. Probab. Lett.} 238 (2026), 110867, \href{https://doi.org/10.1016/j.spl.2026.110867}{doi:10.1016/j.spl.2026.110867}, \href{https://arxiv.org/abs/2605.11831}{arXiv:2605.11831}.
+\bibitem{Mateev} P. Mateev, On the entropy of the multinomial distribution, \emph{Theory Probab. Appl.} 23 (1978), 188--190, \href{https://doi.org/10.1137/1123020}{doi:10.1137/1123020}.
+\bibitem{mxym} mxym, research note on Kova\v{c}evi\'c's conjecture for symmetric summands, 2026, \href{https://github.com/mxym/math/tree/main/research/kovacevic-symmetric-sums}{GitHub}.
+
+\bibitem{Pitman} J. Pitman, Probabilistic bounds on the coefficients of polynomials with only real zeros, \emph{J. Combin. Theory Ser. A} 77 (1997), 279--303, \href{https://doi.org/10.1006/jcta.1997.2747}{doi:10.1006/jcta.1997.2747}.
+\bibitem{Schubr} S. Schubr, The maximum entropy of a sum of independent finite-alphabet variables: Kova\v{c}evi\'c's conjecture for four, five and six symbols and every number of summands, edition 12, preprint, 11 December 2026, \href{https://doi.org/10.5281/zenodo.25109348}{doi:10.5281/zenodo.25109348}.
+\bibitem{SO} L. A. Shepp and I. Olkin, Entropy of the sum of independent Bernoulli random variables and of the multinomial distribution, in \emph{Contributions to Probability}, Academic Press, 1981, 201--206. First version: \href{https://purl.stanford.edu/gv012qb6383}{Technical Report 131}, Stanford University, 1978.
+
+\bibitem{Yulc} Y. Yu, On the maximum entropy properties of the binomial distribution, \emph{IEEE Trans. Inform. Theory} 54 (2008), 3351--3353, \href{https://doi.org/10.1109/TIT.2008.924715}{doi:10.1109/TIT.2008.924715}.
+
+\bibitem{Zhang} P. B. Zhang, Interlacing polynomials and the Veronese construction for rational formal power series, \emph{Proc. Roy. Soc. Edinburgh Sect. A} 150 (2020), 1--16, \href{https://doi.org/10.1017/prm.2018.76}{doi:10.1017/prm.2018.76}, \href{https://arxiv.org/abs/1806.08165}{arXiv:1806.08165}.
+\end{thebibliography}
+\end{document}

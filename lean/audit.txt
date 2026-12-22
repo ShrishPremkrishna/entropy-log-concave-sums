@@ -1,0 +1,78 @@
+carry_theorem : CarryStatement
+entropy_theorem : EntropyStatement
+attained_theorem : AttainedStatement
+sections_theorem : SectionsStatement
+def CarryBits.law.{u_1} : {Ω : Type u_1} → [inst : MeasurableSpace Ω] → MeasureTheory.Measure Ω → (Ω → ℕ) → ℕ → ℝ :=
+fun {Ω} [MeasurableSpace Ω] P Y k => P.real {ω | Y ω = k}
+def CarryBits.LogConcave : (ℕ → ℝ) → Prop :=
+fun p => (∀ (a b c : ℕ), a ≤ b → b ≤ c → p a ≠ 0 → p c ≠ 0 → p b ≠ 0) ∧ ∀ (k : ℕ), p k * p (k + 2) ≤ p (k + 1) ^ 2
+def CarryBits.EndpointLaw : ℕ → (ℕ → ℝ) → Prop :=
+fun r p => p 0 + p r = 1
+structure CarryBits.Admissible.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) (n r : ℕ)
+  (X : Fin n → Ω → ℕ) : Prop
+number of parameters: 6
+fields:
+  CarryBits.Admissible.measurable : ∀ (i : Fin n), Measurable (X i)
+  CarryBits.Admissible.independent : ProbabilityTheory.iIndepFun X P
+  CarryBits.Admissible.le : ∀ (i : Fin n) (ω : Ω), X i ω ≤ r
+  CarryBits.Admissible.shape : ∃ E, E.card ≤ 2 ∧ ∀ i ∉ E, LogConcave (law P (X i)) ∨ EndpointLaw r (law P (X i))
+constructor:
+  CarryBits.Admissible.mk.{u_1} {Ω : Type u_1} [MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} {n r : ℕ}
+    {X : Fin n → Ω → ℕ} (measurable : ∀ (i : Fin n), Measurable (X i)) (independent : ProbabilityTheory.iIndepFun X P)
+    (le : ∀ (i : Fin n) (ω : Ω), X i ω ≤ r)
+    (shape : ∃ E, E.card ≤ 2 ∧ ∀ i ∉ E, LogConcave (law P (X i)) ∨ EndpointLaw r (law P (X i))) : Admissible P n r X
+def CarryBits.IsSumOfBits : ℕ → (ℕ → ℝ) → Prop :=
+fun m p =>
+  ∃ Ω x P B,
+    MeasureTheory.IsProbabilityMeasure P ∧
+      (∀ (i : Fin m), Measurable (B i)) ∧
+        ProbabilityTheory.iIndepFun B P ∧
+          (∀ (i : Fin m) (ω : Ω), B i ω ≤ 1) ∧ ∀ (k : ℕ), law P (fun ω => ∑ i, B i ω) k = p k
+def CarryBits.CarryStatement.{u_1} : Prop :=
+∀ (Ω : Type u_1) [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P]
+  (n r : ℕ) (X : Fin n → Ω → ℕ),
+  2 ≤ r →
+    Admissible P n r X →
+      ∀ j < r,
+        P {ω | (∑ i, X i ω) % r = j} ≠ 0 →
+          IsSumOfBits (if j = 0 then n else n - 1) (law P[|{ω | (∑ i, X i ω) % r = j}] fun ω => (∑ i, X i ω) / r)
+def CarryBits.entropy : (ℕ → ℝ) → ℝ :=
+fun p => ∑' (k : ℕ), -(p k * Real.log (p k))
+def CarryBits.h : ℕ → ℝ :=
+fun m => entropy fun k => ↑(m.choose k) / 2 ^ m
+def CarryBits.Z : ℕ → ℕ → ℝ :=
+fun n r => Real.exp (h n) + (↑r - 1) * Real.exp (h (n - 1))
+def CarryBits.EntropyStatement.{u_1} : Prop :=
+∀ (Ω : Type u_1) [inst : MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure P]
+  (n r : ℕ) (X : Fin n → Ω → ℕ),
+  1 ≤ n →
+    2 ≤ r →
+      Admissible P n r X →
+        entropy (law P fun ω => ∑ i, X i ω) ≤ Real.log (Z n r) ∧
+          (entropy (law P fun ω => ∑ i, X i ω) = Real.log (Z n r) ↔
+            ∃ a,
+              (∀ (i : Fin n), i ≠ a → law P (X i) 0 = 1 / 2 ∧ law P (X i) r = 1 / 2) ∧
+                law P (X a) 0 = Real.exp (h n) / (2 * Z n r) ∧
+                  law P (X a) r = Real.exp (h n) / (2 * Z n r) ∧
+                    ∀ (k : ℕ), 0 < k → k < r → law P (X a) k = Real.exp (h (n - 1)) / Z n r)
+def CarryBits.AttainedStatement : Prop :=
+∀ (n r : ℕ),
+  1 ≤ n →
+    2 ≤ r →
+      ∃ Ω x P X,
+        MeasureTheory.IsProbabilityMeasure P ∧
+          Admissible P n r X ∧ entropy (law P fun ω => ∑ i, X i ω) = Real.log (Z n r)
+def CarryBits.SectionsStatement : Prop :=
+∀ (n r : ℕ) (P : Fin n → Polynomial ℝ),
+  2 ≤ r →
+    (∀ (i : Fin n), P i ≠ 0 ∧ (P i).natDegree ≤ r ∧ ∀ (k : ℕ), 0 ≤ (P i).coeff k) →
+      (∃ E,
+          E.card ≤ 2 ∧
+            ∀ i ∉ E, LogConcave ⇑(P i).coeff ∨ ∃ α β, P i = Polynomial.C α + Polynomial.C β * Polynomial.X ^ r) →
+        ∀ (G : ℕ → Polynomial ℝ),
+          ∏ i, P i = ∑ j ∈ Finset.range r, Polynomial.X ^ j * (G j).comp (Polynomial.X ^ r) →
+            ∀ j < r, G j = 0 ∨ ∀ (z : ℂ), (Polynomial.aeval z) (G j) = 0 → ∃ x ≤ 0, z = ↑x
+'CarryBits.carry_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CarryBits.entropy_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CarryBits.attained_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CarryBits.sections_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
