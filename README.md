@@ -20,6 +20,10 @@ The full conjecture remains open. Kovačević proved the case where all but two 
 [manuscript by LUOLINGc325](https://github.com/LUOLINGc325/EDGE-Public/tree/a38c3db0838a/papers/quaternary-sum-entropy) first posted on November 25, 2026, which we found after the first version was public.
 For r = 4 its main theorem gives the bound at once, without the equality cases. The paper says in detail what was known before.
 
+Not yet named in the paper: [Yongxian Zhang](https://github.com/mxym/math/tree/main/research/kovacevic-symmetric-sums) (November 18, 2026) proved
+the bound for all n and r when all but one of the variables are symmetric about r/2. That class and ours overlap, and neither contains the other.
+We have not checked the proof.
+
 ## The Lean proof
 
 Lean checks Theorem 1.1, Corollary 1.2 and Theorem 2.1 in full, as `CarryBits.carry_theorem`, `CarryBits.entropy_theorem` and
